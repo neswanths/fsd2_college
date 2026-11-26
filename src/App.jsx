@@ -1,7 +1,764 @@
-import React,{useState as S}from'react';import{BookOpen,LayoutDashboard,Compass,Bookmark,ChartNoAxesColumnIncreasing,Settings,Search,Bell,Flame,Clock3,ArrowUpRight,ChevronRight,Play,Check,Plus,LockKeyhole,Code2,Database,Globe,Brain,LogOut}from'lucide-react';
-const initial=[{title:'JavaScript Foundations',tag:'WEB DEVELOPMENT',level:'Beginner',time:'6h 20m',color:'#f1d4a8',icon:'JS',progress:68,skill:'JavaScript'},{title:'Data Structures & Algorithms',tag:'COMPUTER SCIENCE',level:'Intermediate',time:'12h 10m',color:'#d8d7ef',icon:'{}',progress:32,skill:'Algorithms'},{title:'SQL for Interviews',tag:'DATABASES',level:'Beginner',time:'4h 45m',color:'#d6e5d6',icon:'SQL',progress:0,skill:'SQL'},{title:'React in Practice',tag:'WEB DEVELOPMENT',level:'Intermediate',time:'8h 30m',color:'#d8e9ed',icon:'⚛',progress:0,skill:'React'}];
-const questions={JavaScript:['Which array method creates a new array by transforming every element?',['map()','filter()','reduce()','forEach()'],0,'map() returns a new array containing the result of calling the callback on each element.'],SQL:['Which clause filters grouped results after aggregation?',['WHERE','ORDER BY','HAVING','GROUP'],2,'HAVING filters groups after GROUP BY and aggregate calculations.'],Algorithms:['What is the average time complexity of binary search?',['O(n)','O(log n)','O(n log n)','O(1)'],1,'Each comparison halves the remaining search space.'],React:['Which hook stores component state?',['useEffect','useMemo','useState','useRef'],2,'useState adds local state to a function component.']};
-export default function App(){const[account,A]=S(()=>JSON.parse(localStorage.getItem('forma-account')||'null')),[user,U]=S(()=>JSON.parse(localStorage.getItem('forma-user')||'null')),[mode,M]=S('login'),[name,N]=S(''),[email,E]=S(''),[password,P]=S(''),[page,Q]=S('Overview'),[courses,C]=S(()=>JSON.parse(localStorage.getItem('forma-courses')||'null')||initial),[saved,V]=S(()=>JSON.parse(localStorage.getItem('forma-saved')||'[]')),[notes,T]=S(()=>localStorage.getItem('forma-notes')||''),[attempts,H]=S(()=>JSON.parse(localStorage.getItem('forma-attempts')||'[]')),[selected,D]=S('JavaScript'),[answer,Z]=S(-1),[result,R]=S(''),[search,X]=S(''),[toast,Y]=S('');function ping(s){Y(s);setTimeout(()=>Y(''),2400)}function auth(e){e.preventDefault();if(mode==='register'){if(name.trim().length<2)return ping('Enter your name (at least 2 characters).');const a={name:name.trim(),email:email.trim().toLowerCase(),password};localStorage.setItem('forma-account',JSON.stringify(a));localStorage.setItem('forma-user',JSON.stringify({name:a.name,email:a.email}));A(a);U({name:a.name,email:a.email});ping('Account created. Welcome to Forma!')}else if(account&&email.trim().toLowerCase()===account.email&&password===account.password){U({name:account.name,email:account.email});localStorage.setItem('forma-user',JSON.stringify({name:account.name,email:account.email}));ping('Welcome back!')}else ping(account?'Email or password is incorrect. Create an account on this browser first.':'Create an account to start your local demo.');}function logout(){U(null);localStorage.removeItem('forma-user')}function submitQuiz(){if(answer<0)return;const q=questions[selected],ok=answer===q[2],a=[{skill:selected,correct:ok,date:new Date().toISOString()},...attempts];H(a);localStorage.setItem('forma-attempts',JSON.stringify(a));R(ok?'Correct. '+q[3]:'Not quite. '+q[3]);}function toggleSave(title){const n=saved.includes(title)?saved.filter(x=>x!==title):[...saved,title];V(n);localStorage.setItem('forma-saved',JSON.stringify(n));}function complete(title){const n=courses.map(c=>c.title===title?{...c,progress:100}:c);C(n);localStorage.setItem('forma-courses',JSON.stringify(n));ping('Course marked complete.');}if(!user)return <div className="auth"><div className="auth-left"><div className="brand"><span className="logo">f.</span> forma</div><div><span className="eyebrow">YOUR INTERVIEW PREP, WITH DIRECTION</span><h1>Know what to learn.<br/><i>Know how far you’ve come.</i></h1><p>A focused space to build technical skills, practise with purpose, and turn weak spots into strengths.</p></div><div className="auth-foot">Learning that moves with you. <span>01 / 04</span></div></div><form className="auth-card" onSubmit={auth}><span className="eyebrow">{mode==='register'?'START YOUR JOURNEY':'WELCOME BACK'}</span><h2>{mode==='register'?'Create your account':'Sign in to Forma'}</h2><p className="muted">{mode==='register'?'One account, a clearer path forward.':'Pick up where your learning left off.'}</p>{mode==='register'&&<label>Full name<input value={name} onChange={e=>N(e.target.value)} required minLength="2" placeholder="Your name"/></label>}<label>Email address<input type="email" value={email} onChange={e=>E(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>P(e.target.value)} required minLength="8" placeholder="At least 8 characters"/></label><button className="btn primary wide">{mode==='register'?'Create account':'Sign in'} <ArrowUpRight size={16}/></button><p className="switch">{mode==='register'?'Already have an account?':'New to Forma?'} <button type="button" onClick={()=>M(mode==='register'?'login':'register')}>{mode==='register'?'Sign in':'Create an account'}</button></p><div className="local"><LockKeyhole size={14}/> Demo account saved in this browser only</div></form>{toast&&<div className="toast">{toast}</div>}</div>;
-const nav=[['Overview',LayoutDashboard],['My learning',BookOpen],['Explore courses',Compass],['Practice & quizzes',Brain],['Bookmarks',Bookmark],['My notes',BookOpen],['Analytics',ChartNoAxesColumnIncreasing]];const done=courses.filter(c=>c.progress===100).length;const filtered=courses.filter(c=>c.title.toLowerCase().includes(search.toLowerCase())||c.tag.toLowerCase().includes(search.toLowerCase()));return <div className="app"><aside className="sidebar"><div className="brand"><span className="logo">f.</span> forma</div><div className="side-label">WORKSPACE</div>{nav.map(([label,Icon])=><button key={label} className={'nav '+(page===label?'active':'')} onClick={()=>Q(label)}><Icon size={17}/>{label}{label==='Practice & quizzes'&&<span className="new">NEW</span>}</button>)}<div className="side-bottom"><div className="streak"><Flame size={17}/><div><b>Build your streak</b><small>Practice a little every day.</small></div><b>2</b></div><button className="nav"><Settings size={17}/>Settings</button><button className="profile" onClick={logout}><span className="avatar">{user.name[0].toUpperCase()}</span><span><b>{user.name}</b><small>{user.email}</small></span><LogOut size={15}/></button></div></aside><main className="main"><header className="top"><div><span className="breadcrumb">Workspace</span><ChevronRight size={14}/><span>{page}</span></div><div className="top-right"><span className="date">YOUR PERSONAL LEARNING SPACE</span><button className="icon-btn" onClick={()=>ping('You’re all caught up.')}><Bell size={17}/></button></div></header><div className="content"><div className="welcome"><div><span className="eyebrow">THURSDAY, NOVEMBER 26</span><h1>{page==='Overview'?<>Good to see you, {user.name.split(' ')[0]}<span className="period">.</span></>:page}<span className="period">.</span></h1><p>{page==='Overview'?'A little progress today adds up to a lot over time.':'Build confidence one focused session at a time.'}</p></div><button className="btn primary" onClick={()=>Q('Explore courses')}><Compass size={16}/> Explore courses</button></div>{page==='Overview'&&<><section className="stats"><div className="stat"><span>LEARNING HOURS</span><strong>12.5<span> hrs</span></strong><small className="up">↑ 2.5 hrs this week</small></div><div className="stat"><span>QUIZ ACCURACY</span><strong>{attempts.length?Math.round(attempts.filter(a=>a.correct).length/attempts.length*100):'—'}<span>{attempts.length?'%':'%'}</span></strong><small>{attempts.length?`${attempts.length} attempts recorded`:'Take your first quiz'}</small></div><div className="stat"><span>COURSES COMPLETED</span><strong>{done.toString().padStart(2,'0')}<span> / {courses.length}</span></strong><small>Keep your momentum going</small></div><div className="stat"><span>DAY STREAK</span><strong>02<span> days</span></strong><small className="up">↑ Your best is 5 days</small></div></section><section className="section"><div className="section-head"><div><span className="eyebrow">YOUR CURRENT FOCUS</span><h2>Pick up where you left off</h2></div><button className="text-btn" onClick={()=>Q('My learning')}>View all courses <ArrowUpRight size={15}/></button></div><div className="course-list">{courses.filter(c=>c.progress>0&&c.progress<100).map(c=><Course key={c.title} c={c} onClick={()=>{D(c.skill);Q('Practice & quizzes')}} toggleSave={toggleSave} saved={saved.includes(c.title)} complete={complete}/>)}</div></section><section className="lower"><div className="focus-card"><div><span className="eyebrow">A GOOD NEXT STEP</span><h3>Strengthen your<br/>weakest skill</h3><p>{attempts.length?'Review your recent quiz answers to spot patterns.':'Take a short quiz to find your starting point.'}</p><button className="btn dark" onClick={()=>Q('Practice & quizzes')}>Start a quick quiz <ArrowUpRight size={15}/></button></div><div className="focus-art"><div className="orbit o1"></div><div className="orbit o2"></div><div className="orb"><Brain size={31}/></div><span className="spark s1">✳</span><span className="spark s2">✳</span></div></div><div className="quote"><span className="eyebrow">A NOTE TO SELF</span><textarea value={notes} onChange={e=>{T(e.target.value);localStorage.setItem('forma-notes',e.target.value)}} placeholder="Write down what clicked today, or what you want to revisit..."/><small>Saved automatically in this browser</small></div></section></>}{page==='Practice & quizzes'&&<section className="quiz card"><span className="eyebrow">QUICK SKILL CHECK</span><h2>Test what you know</h2><p className="muted">Choose a topic, answer one question, then review the explanation.</p><div className="topics">{Object.keys(questions).map(s=><button onClick={()=>{D(s);Z(-1);R('')}} className={selected===s?'topic selected':'topic'}>{s}</button>)}</div><h3>{questions[selected][0]}</h3>{questions[selected][1].map((o,i)=><button className={'option '+(answer===i?'chosen':'')} onClick={()=>Z(i)}>{String.fromCharCode(65+i)}<span>{o}</span></button>)}<button className="btn primary" onClick={submitQuiz}>Check answer <ArrowUpRight size={15}/></button>{result&&<p className="result">{result}</p>}</section>}{(page==='Explore courses'||page==='My learning')&&<><div className="search"><Search size={17}/><input placeholder="Search courses or skills..." value={search} onChange={e=>X(e.target.value)}/></div><div className="catalog">{filtered.map(c=><Course key={c.title} c={c} onClick={()=>{D(c.skill);Q('Practice & quizzes')}} toggleSave={toggleSave} saved={saved.includes(c.title)} complete={complete}/>)}</div></>}{page==='Bookmarks'&&<div className="catalog">{courses.filter(c=>saved.includes(c.title)).map(c=><Course c={c} onClick={()=>Q('Practice & quizzes')} toggleSave={toggleSave} saved complete={complete}/>)}{!saved.length&&<p className="muted">Save a course with the bookmark icon to find it here.</p>}</div>}{page==='My notes'&&<div className="quote notes"><span className="eyebrow">YOUR STUDY NOTES</span><textarea value={notes} onChange={e=>{T(e.target.value);localStorage.setItem('forma-notes',e.target.value)}} placeholder="Capture a concept, question, or useful interview tip..."/><small>Saved automatically in this browser</small></div>}{page==='Analytics'&&<div className="stats"><div className="stat"><span>TOTAL ATTEMPTS</span><strong>{attempts.length}</strong><small>Across all skills</small></div><div className="stat"><span>QUESTIONS CORRECT</span><strong>{attempts.filter(a=>a.correct).length}</strong><small>Keep practising</small></div>{Object.keys(questions).map(s=><div className="stat"><span>{s.toUpperCase()} ACCURACY</span><strong>{attempts.filter(a=>a.skill===s).length?Math.round(attempts.filter(a=>a.skill===s&&a.correct).length/attempts.filter(a=>a.skill===s).length*100):'—'}%</strong><small>{attempts.filter(a=>a.skill===s).length} attempts</small></div>)}</div>}{toast&&<div className="toast">{toast}</div>}</div></main></div>}
-function Course({c,onClick,toggleSave,saved,complete}){return <article className="course"><div className="course-cover" style={{background:c.color}}><span>{c.icon}</span><button className={'save '+(saved?'saved':'')} onClick={e=>{e.stopPropagation();toggleSave(c.title)}}><Bookmark size={16}/></button><small>{c.tag}</small></div><div className="course-body"><div className="course-meta"><span>{c.level}</span><span><Clock3 size={13}/>{c.time}</span></div><h3>{c.title}</h3><div className="progress-label"><span>{c.progress?`${c.progress}% complete`:'Ready when you are'}</span>{c.progress>0&&<span>{c.progress}%</span>}</div><div className="bar"><i style={{width:c.progress+'%'}}/></div><div className="course-actions"><button className="text-btn" onClick={()=>onClick(c)}>{c.progress?'Continue learning':'Explore course'} <ArrowUpRight size={14}/></button>{c.progress>0&&<button className="complete" onClick={()=>complete(c.title)}>Mark complete</button>}</div></div></article>}
 
+import { useEffect, useState } from "react";
+import "./index.css";
+import Auth from "./Auth.jsx";
+import Courses from "./courses.jsx";
+import { apiRequest } from "./services/api";
+
+const topics = [
+  { name: "HTML", icon: "🌐", lessons: 12, category: "Web Development" },
+  { name: "CSS", icon: "🎨", lessons: 15, category: "Web Development" },
+  { name: "JavaScript", icon: "⚡", lessons: 18, category: "Web Development" },
+  { name: "Python", icon: "🐍", lessons: 20, category: "Programming" },
+  { name: "Java", icon: "☕", lessons: 16, category: "Programming" },
+  { name: "SQL", icon: "🗄️", lessons: 10, category: "Database" },
+  { name: "Data Structures", icon: "🧩", lessons: 24, category: "Computer Science" },
+  { name: "Algorithms", icon: "🧠", lessons: 22, category: "Computer Science" },
+];
+
+const lessons = [
+  {
+    title: "Introduction to HTML",
+    description: "Learn how to structure web pages using HTML.",
+    code: "<h1>Hello, World!</h1>\n<p>My first webpage.</p>",
+  },
+  {
+    title: "Introduction to CSS",
+    description: "Learn how to style your web pages with CSS.",
+    code: "h1 {\n  color: green;\n  font-size: 32px;\n}",
+  },
+  {
+    title: "Introduction to JavaScript",
+    description: "Make your web pages interactive.",
+    code: 'console.log("Hello, World!");',
+  },
+  {
+    title: "Introduction to Python",
+    description: "Learn your first Python statement.",
+    code: 'print("Hello, World!")',
+  },
+  {
+    title: "Introduction to Java",
+    description: "Learn the basics of Java programming.",
+    code: 'System.out.println("Hello, World!");',
+  },
+  {
+    title: "Introduction to SQL",
+    description: "Learn how to retrieve data from a database.",
+    code: "SELECT * FROM students;",
+  },
+];
+
+const quizQuestions = [
+  {
+    topic: "HTML",
+    question: "Which HTML tag is used for the largest heading?",
+    options: ["<head>", "<h1>", "<heading>", "<title>"],
+    correct: "<h1>",
+    explanation: "The <h1> element represents the highest-level heading.",
+  },
+  {
+    topic: "CSS",
+    question: "Which CSS property changes the text color?",
+    options: ["font-style", "background", "color", "text-size"],
+    correct: "color",
+    explanation: "The color property sets the foreground color of text.",
+  },
+  {
+    topic: "JavaScript",
+    question: "Which keyword declares a block-scoped variable that can be reassigned?",
+    options: ["const", "let", "define", "print"],
+    correct: "let",
+    explanation: "Use let when you need a block-scoped variable that can be reassigned.",
+  },
+  {
+    topic: "Python",
+    question: "Which function displays output in Python?",
+    options: ["echo()", "show()", "print()", "display()"],
+    correct: "print()",
+    explanation: "The print() function displays output in Python.",
+  },
+  {
+    topic: "Java",
+    question: "Which method is the usual entry point of a Java application?",
+    options: ["start()", "main()", "runApp()", "begin()"],
+    correct: "main()",
+    explanation: "Java applications commonly start execution from the main method.",
+  },
+  {
+    topic: "SQL",
+    question: "Which SQL command retrieves data from a table?",
+    options: ["GET", "OPEN", "SELECT", "FETCH ALL"],
+    correct: "SELECT",
+    explanation: "SELECT retrieves rows and columns from database tables.",
+  },
+  {
+    topic: "Data Structures",
+    question: "Which data structure follows FIFO order?",
+    options: ["Stack", "Queue", "Tree", "Graph"],
+    correct: "Queue",
+    explanation: "FIFO means First In, First Out, which is how a queue works.",
+  },
+  {
+    topic: "Algorithms",
+    question: "Which search algorithm requires sorted data?",
+    options: ["Linear search", "Binary search", "Sequential scan", "Simple traversal"],
+    correct: "Binary search",
+    explanation: "Binary search repeatedly halves the search range in sorted data.",
+  },
+];
+
+function App() {
+  const [activeTopic, setActiveTopic] = useState("HTML");
+  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("Learn");
+  const [completed, setCompleted] = useState(() => JSON.parse(localStorage.getItem("formaCompleted") || "[]"));
+  const [saved, setSaved] = useState(() => JSON.parse(localStorage.getItem("formaSaved") || "[]"));
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [notes, setNotes] = useState(() => localStorage.getItem("formaNotes") || "");
+  const [practiceInput, setPracticeInput] = useState(() => localStorage.getItem("formaPractice") || "print('Hello, World!')");
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(
+    () => Boolean(sessionStorage.getItem("formaToken"))
+  );
+
+  useEffect(() => {
+    localStorage.setItem("formaNotes", notes);
+  }, [notes]);
+
+  useEffect(() => {
+    localStorage.setItem("formaPractice", practiceInput);
+  }, [practiceInput]);
+
+  // Restore the user's session when Forma opens.
+  useEffect(() => {
+    const token = sessionStorage.getItem("formaToken");
+
+    if (!token) return;
+
+    apiRequest("/auth/me", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((result) => {
+        setUser(result.user);
+      })
+      .catch(() => {
+        sessionStorage.removeItem("formaToken");
+        setUser(null);
+      })
+      .finally(() => {
+        setAuthLoading(false);
+      });
+  }, []);
+
+  function handleLogout() {
+    sessionStorage.removeItem("formaToken");
+    localStorage.removeItem("formaUserId");
+    setUser(null);
+    setShowAuth(false);
+    setActiveTab("Learn");
+  }
+
+  function toggleSaved(topicName) {
+    setSaved((previous) => {
+      const next = previous.includes(topicName)
+        ? previous.filter((name) => name !== topicName)
+        : [...previous, topicName];
+      localStorage.setItem("formaSaved", JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function markComplete() {
+    setCompleted((previous) => {
+      const next = previous.includes(activeTopic)
+        ? previous
+        : [...previous, activeTopic];
+      localStorage.setItem("formaCompleted", JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function selectTab(tab) {
+    setActiveTab(tab);
+    setShowQuiz(tab === "Assessments");
+    setQuizSubmitted(false);
+  }
+
+  function selectTopic(topicName) {
+    setActiveTopic(topicName);
+    setShowQuiz(false);
+    setQuizSubmitted(false);
+  }
+
+  function submitQuiz() {
+    setQuizSubmitted(true);
+  }
+
+  const filteredTopics = topics.filter((topic) =>
+    `${topic.name} ${topic.category}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  const currentLesson =
+    lessons.find((lesson) => lesson.title.includes(activeTopic)) || {
+      title: `Introduction to ${activeTopic}`,
+      description: `Start learning ${activeTopic} with this beginner-friendly lesson.`,
+      code: `// Welcome to ${activeTopic}\n// Your lesson starts here.`,
+    };
+
+  const currentQuiz =
+    quizQuestions.find((question) => question.topic === activeTopic) ||
+    quizQuestions[0];
+
+  const correctAnswers = quizQuestions.filter(
+    (question) => quizAnswers[question.topic] === question.correct
+  ).length;
+
+  // Keep all hooks above conditional returns.
+  if (authLoading) {
+    return (
+      <div className="app">
+        <main className="main-content">
+          <p role="status">Loading your Forma account...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (showAuth) {
+    return (
+      <Auth
+        onBack={() => setShowAuth(false)}
+        onAuthSuccess={(loggedInUser) => {
+          setUser(loggedInUser);
+          setShowAuth(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <button
+          className="brand"
+          onClick={() => selectTab("Learn")}
+          aria-label="Go to Forma home"
+        >
+          <span className="brand-icon">F</span>
+          Forma<span className="brand-dot">.</span>
+        </button>
+
+        <div className="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder={
+              activeTab === "Courses"
+                ? "Search courses..."
+                : "Search tutorials and topics..."
+            }
+            aria-label="Search learning topics"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+
+              if (activeTab === "Courses") {
+                // Courses.jsx has its own course search field.
+                // Switch to learning topics when using the top search.
+                setActiveTab("Learn");
+              }
+            }}
+          />
+          <kbd>Search</kbd>
+        </div>
+
+        <nav className="top-links" aria-label="Main navigation">
+          {["Learn", "Courses", "Tutorials", "Practice", "Assessments"].map(
+            (tab) => (
+              <button
+                key={tab}
+                className={activeTab === tab ? "top-link active" : "top-link"}
+                onClick={() => selectTab(tab)}
+              >
+                {tab}
+              </button>
+            )
+          )}
+        </nav>
+
+        {user ? (
+          <div className="user-menu">
+            <span className="user-greeting">Hi, {user.name}</span>
+            <button className="login-button" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
+        ) : (
+          <button
+            className="login-button"
+            onClick={() => setShowAuth(true)}
+          >
+            Sign in
+          </button>
+        )}
+      </header>
+
+      <div className="topicbar" aria-label="Learning topics">
+        {topics.map((topic) => (
+          <button
+            key={topic.name}
+            className={
+              activeTopic === topic.name ? "topic-link selected" : "topic-link"
+            }
+            onClick={() => selectTopic(topic.name)}
+          >
+            {topic.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="layout">
+        <aside className="sidebar">
+          <div className="sidebar-heading">LEARNING MENU</div>
+
+          <button
+            className={`side-link ${activeTab === "Learn" ? "selected" : ""}`}
+            onClick={() => selectTab("Learn")}
+          >
+            <span>⌂</span> Learning dashboard
+          </button>
+
+          <button
+            className={`side-link ${activeTab === "Tutorials" ? "selected" : ""}`}
+            onClick={() => selectTab("Tutorials")}
+          >
+            <span>▤</span> All tutorials
+          </button>
+
+          <button
+            className={`side-link ${activeTab === "Courses" ? "selected" : ""}`}
+            onClick={() => selectTab("Courses")}
+          >
+            <span>▣</span> Courses
+          </button>
+
+          <button
+            className={`side-link ${activeTab === "Practice" ? "selected" : ""}`}
+            onClick={() => selectTab("Practice")}
+          >
+            <span>⌘</span> Coding practice
+          </button>
+
+          <button
+            className={`side-link ${activeTab === "Assessments" ? "selected" : ""}`}
+            onClick={() => selectTab("Assessments")}
+          >
+            <span>✓</span> Skill assessments
+          </button>
+
+          <div className="sidebar-heading section-heading">YOUR LEARNING</div>
+
+          <div className="progress-card">
+            <div className="progress-title">Your progress</div>
+            <div className="progress-number">
+              {completed.length} <span>/ {topics.length} topics</span>
+            </div>
+
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-valuenow={completed.length}
+              aria-valuemin={0}
+              aria-valuemax={topics.length}
+              aria-label="Completed topics"
+            >
+              <div
+                className="progress-fill"
+                style={{
+                  width: `${(completed.length / topics.length) * 100}%`,
+                }}
+              />
+            </div>
+
+            <p>Keep learning a little every day.</p>
+          </div>
+
+          <div className="sidebar-heading section-heading">QUICK ACCESS</div>
+
+          <button
+            className={`side-link ${activeTab === "Bookmarks" ? "selected" : ""}`}
+            onClick={() => selectTab("Bookmarks")}
+          >
+            <span>☆</span> Bookmarks ({saved.length})
+          </button>
+
+          <button
+            className={`side-link ${activeTab === "Notes" ? "selected" : ""}`}
+            onClick={() => selectTab("Notes")}
+          >
+            <span>▧</span> My notes
+          </button>
+
+          <div className="sidebar-bottom">
+            <div className="help-icon">?</div>
+            <div>
+              <strong>Keep growing</strong>
+              <p>One lesson at a time.</p>
+            </div>
+          </div>
+        </aside>
+
+        <main className="main-content">
+          <div className="breadcrumb">
+            Home <span>/</span> {activeTab}
+            {activeTab !== "Courses" && (
+              <>
+                {" "}
+                <span>/</span> {activeTopic}
+              </>
+            )}
+          </div>
+
+          {activeTab === "Courses" ? (
+            <Courses />
+          ) : activeTab === "Bookmarks" ? (
+            <section>
+              <div className="page-heading">
+                <span className="eyebrow">YOUR COLLECTION</span>
+                <h1>Saved topics</h1>
+                <p>Your bookmarked topics are collected here.</p>
+              </div>
+
+              <div className="topic-grid">
+                {topics
+                  .filter((topic) => saved.includes(topic.name))
+                  .map((topic) => (
+                    <TopicCard
+                      key={topic.name}
+                      topic={topic}
+                      activeTopic={activeTopic}
+                      setActiveTopic={selectTopic}
+                      saved={saved}
+                      toggleSaved={toggleSaved}
+                    />
+                  ))}
+              </div>
+
+              {saved.length === 0 && (
+                <p className="empty-message">
+                  No bookmarks yet. Save a topic using the star on its card.
+                </p>
+              )}
+            </section>
+          ) : activeTab === "Notes" ? (
+            <section className="notes-card">
+              <span className="eyebrow">PERSONAL STUDY SPACE</span>
+              <h1>My learning notes</h1>
+              <p>
+                Write down key concepts, questions, and things you want to
+                remember.
+              </p>
+
+              <textarea
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                placeholder="Start writing your notes here..."
+                rows={12}
+              />
+
+              <p className="note-hint">
+                Notes are saved in this browser on this device.
+              </p>
+            </section>
+          ) : activeTab === "Practice" ? (
+            <section className="section practice-section">
+              <div className="section-header">
+                <div>
+                  <span className="eyebrow">HANDS-ON LEARNING</span>
+                  <h2>Coding practice</h2>
+                  <p>
+                    Write code in the editor and prepare for practical
+                    exercises.
+                  </p>
+                </div>
+                <span className="level-pill">BEGINNER</span>
+              </div>
+
+              <div className="practice-card">
+                <label htmlFor="practice-code">Your code</label>
+                <textarea
+                  id="practice-code"
+                  className="code-editor"
+                  value={practiceInput}
+                  onChange={(event) => setPracticeInput(event.target.value)}
+                  spellCheck={false}
+                />
+                <p className="note-hint">
+                  This editor currently stores your text only. Code execution
+                  will be added with a secure execution service later.
+                </p>
+              </div>
+            </section>
+          ) : (
+            <>
+              {activeTab === "Learn" && (
+                <section className="welcome-banner">
+                  <div className="welcome-copy">
+                    <span className="eyebrow">
+                      YOUR LEARNING JOURNEY STARTS HERE
+                    </span>
+                    <h1>
+                      Learn something
+                      <br />
+                      new today.
+                    </h1>
+                    <p>
+                      Build practical skills with clear tutorials, hands-on
+                      practice, and quick assessments.
+                    </p>
+                    <button
+                      className="primary-button"
+                      onClick={() => selectTab("Tutorials")}
+                    >
+                      Explore tutorials <span>→</span>
+                    </button>
+                  </div>
+
+                  <div className="banner-art" aria-hidden="true">
+                    <div className="art-circle circle-one" />
+                    <div className="art-circle circle-two" />
+                    <div className="code-window">
+                      <div className="window-dots">
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+                      <div className="code-line muted">
+                        01 &nbsp; <span>function</span> learn() {"{"}
+                      </div>
+                      <div className="code-line">02 &nbsp;&nbsp; practice();</div>
+                      <div className="code-line">03 &nbsp;&nbsp; grow();</div>
+                      <div className="code-line muted">04 &nbsp; {"}"}</div>
+                      <div className="code-cursor" />
+                    </div>
+                    <div className="floating-tag tag-top">{"</>"}</div>
+                    <div className="floating-tag tag-bottom">
+                      ✦ Keep learning
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              <section className="section">
+                <div className="section-header">
+                  <div>
+                    <span className="eyebrow">EXPLORE & DISCOVER</span>
+                    <h2>
+                      {activeTab === "Tutorials"
+                        ? "All tutorials"
+                        : "Browse learning topics"}
+                    </h2>
+                    <p>
+                      {activeTab === "Tutorials"
+                        ? "Choose a tutorial and start learning step by step."
+                        : "Choose a topic and start building your knowledge."}
+                    </p>
+                  </div>
+                  <span className="result-count">
+                    {filteredTopics.length} topics
+                  </span>
+                </div>
+
+                <div className="topic-grid">
+                  {filteredTopics.map((topic) => (
+                    <TopicCard
+                      key={topic.name}
+                      topic={topic}
+                      activeTopic={activeTopic}
+                      setActiveTopic={selectTopic}
+                      saved={saved}
+                      toggleSaved={toggleSaved}
+                    />
+                  ))}
+                </div>
+
+                {filteredTopics.length === 0 && (
+                  <p className="empty-message">
+                    No topics found. Try another search.
+                  </p>
+                )}
+              </section>
+
+              <section className="section lesson-section">
+                <div className="section-header">
+                  <div>
+                    <span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span>
+                    <h2>
+                      {showQuiz
+                        ? `${activeTopic} skill assessment`
+                        : `${activeTopic} learning path`}
+                    </h2>
+                    <p>
+                      {showQuiz
+                        ? "Test your understanding with a multiple-choice question."
+                        : "Learn the basics, follow examples, and practise as you go."}
+                    </p>
+                  </div>
+                  <span className="level-pill">BEGINNER FRIENDLY</span>
+                </div>
+
+                {showQuiz ? (
+                  <div className="quiz-card">
+                    <div className="quiz-topline">
+                      <span>QUESTION 1 OF 1</span>
+                      <span>{currentQuiz.topic.toUpperCase()} BASICS</span>
+                    </div>
+
+                    <h3>{currentQuiz.question}</h3>
+
+                    {currentQuiz.options.map((option) => (
+                      <label
+                        key={option}
+                        className={`quiz-option ${
+                          quizAnswers[currentQuiz.topic] === option
+                            ? "chosen"
+                            : ""
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`quiz-${currentQuiz.topic}`}
+                          value={option}
+                          checked={quizAnswers[currentQuiz.topic] === option}
+                          onChange={() => {
+                            setQuizAnswers((previous) => ({
+                              ...previous,
+                              [currentQuiz.topic]: option,
+                            }));
+                            setQuizSubmitted(false);
+                          }}
+                        />
+                        <code>{option}</code>
+                      </label>
+                    ))}
+
+                    <button
+                      className="primary-button"
+                      onClick={submitQuiz}
+                      disabled={!quizAnswers[currentQuiz.topic]}
+                    >
+                      Check answer
+                    </button>
+
+                    {quizSubmitted && (
+                      <div
+                        className={
+                          quizAnswers[currentQuiz.topic] === currentQuiz.correct
+                            ? "correct-answer"
+                            : "wrong-answer"
+                        }
+                        role="status"
+                      >
+                        <p>
+                          {quizAnswers[currentQuiz.topic] === currentQuiz.correct
+                            ? "Correct!"
+                            : `Not quite. The correct answer is ${currentQuiz.correct}.`}
+                        </p>
+                        <p>{currentQuiz.explanation}</p>
+                        <p>
+                          Correct answers across topics: {correctAnswers} /{" "}
+                          {quizQuestions.length}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="lesson-card">
+                    <div className="lesson-copy">
+                      <span className="lesson-number">LESSON 01</span>
+                      <h3>{currentLesson.title}</h3>
+                      <p>{currentLesson.description}</p>
+                      <div className="lesson-meta">
+                        <span>◷ 5 min read</span>
+                        <span>▤ Beginner</span>
+                      </div>
+                      <button className="primary-button" onClick={markComplete}>
+                        {completed.includes(activeTopic)
+                          ? "Lesson completed ✓"
+                          : "Mark as complete"}
+                      </button>
+                    </div>
+
+                    <div className="example-panel">
+                      <div className="example-heading">
+                        <span>Example</span>
+                        <span className="live-dot">● Ready to learn</span>
+                      </div>
+                      <pre>
+                        <code>{currentLesson.code}</code>
+                      </pre>
+                      <div className="example-footer">
+                        Try the example as you learn
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          <footer className="footer">
+            <span>© 2026 Forma Learning</span>
+            <span>Learn · Practise · Grow</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function TopicCard({
+  topic,
+  activeTopic,
+  setActiveTopic,
+  saved,
+  toggleSaved,
+}) {
+  const isSaved = saved.includes(topic.name);
+
+  return (
+    <article
+      className={`topic-card ${
+        activeTopic === topic.name ? "topic-card-active" : ""
+      }`}
+    >
+      <div className="topic-card-top">
+        <div className="topic-icon">{topic.icon}</div>
+        <button
+          className={`bookmark-button ${isSaved ? "bookmarked" : ""}`}
+          aria-label={isSaved ? "Remove bookmark" : "Bookmark topic"}
+          aria-pressed={isSaved}
+          onClick={() => toggleSaved(topic.name)}
+        >
+          {isSaved ? "★" : "☆"}
+        </button>
+      </div>
+      <span className="topic-category">{topic.category}</span>
+      <h3>{topic.name}</h3>
+      <p>{topic.lessons} lessons to explore</p>
+      <button className="text-button" onClick={() => setActiveTopic(topic.name)}>
+        Start learning <span>→</span>
+      </button>
+    </article>
+  );
+}
+
+export default App;
